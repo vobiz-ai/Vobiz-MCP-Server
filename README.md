@@ -49,8 +49,38 @@ Say *"use this MP3 as my alarm"* or *"let me record the message"*. Your audio pl
 
 Then say *"use the audio Morning alarm"* and the assistant passes that name as `audio` to `schedule_reminder_call`. MP3, WAV, M4A, OGG, WEBM, AAC and FLAC work, up to 15 MB and 5 minutes each. See your files with `list_audio` and remove one with `delete_audio`. Operators: see [docs/HOSTING.md](docs/HOSTING.md#audio-library).
 
+## What the tools can do
+
+In plain words, some tools act for you on your Vobiz account and on other people. On the local server, calling, messaging and account changes are off until you turn them on. Placing a call, sending a message, recording, streaming, buying, transferring and changing or deleting account resources each need your approval every time; controls on a call you already placed (speech, playback, keypad tones, muting) do not ask again. See [Safety model](#safety-model).
+
+| The tools can | Tools | Who is affected |
+|---|---|---|
+| **Call people** and speak or play audio to them | `make_call`, `schedule_reminder_call`, `transfer_call`, `speak_text`, `play_audio`, `send_dtmf`, `play_audio_to_conference_member` | The person called. Calls are billed to your Vobiz account. |
+| **Send messages** (SMS, MMS, RCS) | `send_message` | The recipients. Messages are billed to your Vobiz account. |
+| **Spend money** | `make_call`, `send_message`, `schedule_reminder_call`, `buy_phone_number` (local server only, capped by `VOBIZ_MAX_NUMBER_COST`), `start_recording`, `start_conference_recording` (recording storage) | Your Vobiz balance. `preview_message_cost` shows a message's cost first. |
+| **Delete** | `delete_recording`, `delete_audio`, `delete_application`, `delete_sip_trunk`, `delete_sip_endpoint`, `delete_trunk_credential`, `delete_ip_acl_entry`, `delete_origination_uri`, `delete_sub_account`, `release_phone_number`, `end_call`, `end_conference`, `end_all_conferences`, `kick_conference_member`, `hangup_conference_member`, `cancel_reminder_call` | Your account data, and anyone on a call that is ended. Deletes and number releases cannot be undone. |
+| **Change who has access** | `create_trunk_credential`, `update_trunk_credential`, `add_ip_acl_entry`, `update_ip_acl_entry`, `create_sip_endpoint`, `update_sip_endpoint`, `create_sub_account`, `update_sub_account`, `create_sub_account_kyc_session`, `assign_number_to_subaccount`, `unassign_number_from_subaccount`, `add_opt_out`, `remove_opt_out` | Who can place calls through your trunks, sign in as a SIP user, use a sub-account or number, and who may be messaged. |
+| **Record, listen to or forward a call** | `start_recording`, `start_conference_recording`, `start_audio_stream`, `get_call_recording`, `list_recordings` | The people on the call. See [Recording and streaming: tell the people on the call](#recording-and-streaming-tell-the-people-on-the-call). |
+| **Read other people's messages** | `list_messages`, `get_message`, `list_conversations`, `get_conversation_messages` | The people who wrote to your Vobiz numbers. |
+
+The full list, with the read-only tools, is under [Tools](#tools).
+
+## Recording and streaming: tell the people on the call
+
+Recording a call, recording a conference and streaming call audio to your server (`start_audio_stream`) capture what **other people** say. They are not told automatically: Vobiz plays no recording notice of its own.
+
+- **You must tell them, and get their consent where the law requires it.** Many countries and US states require consent from everyone on the call. Do this before you start, for example by having Claude say *"This call is being recorded"* with `speak_text`, or by adding that line at the start of your IVR (`generate_answer_xml`).
+- **Claude asks you first.** Before it starts a recording or a stream, Claude asks you to approve it and names the call and, for a stream, the server that will receive the audio. A decline does nothing. The tool descriptions also tell Claude that consent may be needed.
+- **It stops on its own.** A recording ends when the call ends, at `time_limit` (60 seconds by default) or with `stop_recording`. A stream ends with the call or with `stop_audio_stream`.
+- **Where it goes.** Recordings are stored in your Vobiz account (`list_recordings`) and you can delete them with `delete_recording`. A stream goes only to the `wss://` server you approved.
+- **Messages you read** with the messaging tools are the ones sent to your own Vobiz numbers. Treat them as private.
+
+The **Record** button on the audio upload page records only you, from your own microphone, to use as your alarm audio.
+
 ## Contents
 
+- [What the tools can do](#what-the-tools-can-do)
+- [Recording and streaming: tell the people on the call](#recording-and-streaming-tell-the-people-on-the-call)
 - [What you can ask](#what-you-can-ask)
 - [Connect Claude in five steps](#connect-claude-in-five-steps)
 - [Install](#install) (every client: [docs/INSTALL.md](docs/INSTALL.md))
